@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kawaii Hearts</title>
+
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: linear-gradient(135deg, #ffe6f0, #e6f7ff);
+        font-family: Arial;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* CENTER CONTENT */
+      .card {
+        text-align: center;
+        z-index: 2;
+      }
+
+      h1 {
+        color: #ff4d88;
+      }
+
+      /* BIG HEART */
+      .heart {
+        width: 70px;
+        height: 70px;
+        background: #ff4d88;
+        position: relative;
+        transform: rotate(-45deg);
+        animation: beat 1s infinite;
+        margin: 0 auto 20px;
+        cursor: pointer;
+      }
+
+      .heart::before,
+      .heart::after {
+        content: "";
+        width: 70px;
+        height: 70px;
+        background: #ff4d88;
+        border-radius: 50%;
+        position: absolute;
+      }
+
+      .heart::before {
+        top: -35px;
+        left: 0;
+      }
+      .heart::after {
+        left: 35px;
+        top: 0;
+      }
+
+      @keyframes beat {
+        0%,
+        100% {
+          transform: rotate(-45deg) scale(1);
+        }
+        50% {
+          transform: rotate(-45deg) scale(1.2);
+        }
+      }
+
+      /* FLOATING HEARTS */
+      .float-heart {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        background: #ff80aa;
+        transform: rotate(-45deg);
+        animation: floatUp 6s linear infinite;
+        opacity: 0.7;
+      }
+
+      .float-heart::before,
+      .float-heart::after {
+        content: "";
+        width: 14px;
+        height: 14px;
+        background: #ff80aa;
+        border-radius: 50%;
+        position: absolute;
+      }
+
+      .float-heart::before {
+        top: -7px;
+        left: 0;
+      }
+      .float-heart::after {
+        left: 7px;
+        top: 0;
+      }
+
+      @keyframes floatUp {
+        0% {
+          transform: translateY(100vh) rotate(-45deg);
+          opacity: 0;
+        }
+        30% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-10vh) rotate(-45deg);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="card">
+      <div class="heart" onclick="popSound()"></div>
+      <h1>Click the Heart 💖</h1>
+      <p>Cute interactive animation + bubble sound</p>
+    </div>
+
+    <script>
+      let audioCtx;
+
+      function initAudio() {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      // 🎀 CUTE POP / BUBBLE SOUND
+      function popSound() {
+        if (!audioCtx) initAudio();
+
+        const duration = 0.15;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(
+          300,
+          audioCtx.currentTime + duration,
+        );
+
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          audioCtx.currentTime + duration,
+        );
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      }
+
+      // 💖 floating hearts generator
+      for (let i = 0; i < 25; i++) {
+        const heart = document.createElement("div");
+        heart.className = "float-heart";
+
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.animationDuration = 3 + Math.random() * 5 + "s";
+        heart.style.opacity = Math.random();
+
+        document.body.appendChild(heart);
+      }
+
+      // optional: sound on click anywhere
+      document.body.addEventListener("click", (e) => {
+        if (!e.target.classList.contains("heart")) {
+          popSound();
+        }
+      });
+    </script>
+  </body>
+</html>
